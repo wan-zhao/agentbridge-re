@@ -1,0 +1,8 @@
+# Original installer & extracted third-party assets (excluded from git)
+*.dmg
+agentbridge_re/unpacked/
+agentbridge_re/binaries/
+agentbridge_re/formatted/
+
+# OS metadata
+.DS_Store

@@ -1,0 +1,496 @@
+# AgentBridge 0.16.2 (arm64) 静态逆向资产清单 (Manifest)
+
+## 1. 壳子类型与安装包元信息
+- 应用名称: 协作台.app (AgentBridge)
+- Bundle ID: com.ferrycofc.agentbridge
+- 版本: 0.16.2 (内嵌 worker/app agent-bridge 0.164.1)
+- 壳子类型: Electron (arm64) + 随包内嵌 Node.js (>=22.13) 侧车运行时 (Resources/worker/node/bin/node) + 未混淆完整 worker/broker 代码库 (Resources/worker/app/dist)
+- 远程入口配置 (unpacked/config.json):
+{
+  "server": "https://189-24-70-252.sslip.io"
+}
+
+- 自动更新配置 (binaries/app-update.yml):
+provider: generic
+url: https://189-24-70-252.sslip.io/desktop/update
+updaterCacheDirName: agentbridge-updater
+
+## 2. 壳子 package.json (unpacked/package.json)
+{
+  "name": "AgentBridge",
+  "productName": "协作台",
+  "version": "0.16.2",
+  "description": "Claude 远程工作台桌面版（Windows、Mac）",
+  "main": "main.js",
+  "type": "commonjs",
+  "private": true,
+  "author": "ferrycofc",
+  "license": "MIT",
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  }
+}
+## 3. 侧车 Worker package.json (binaries/worker/app/package.json)
+{
+  "name": "agent-bridge",
+  "version": "0.164.1",
+  "description": "Let Claude Code and Codex (GPT) hand work to each other across computers, over MCP.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "agent-bridge": "dist/cli.js"
+  },
+  "files": [
+    "AGENT_INSTRUCTIONS.md",
+    "README.md",
+    "dist",
+    "examples",
+    "scripts",
+    "test",
+    "ui"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:viewer": "node viewer/build.mjs",
+    "build:ui": "node scripts/build-ui.mjs",
+    "check:ui": "tsc -p tsconfig.ui.json",
+    "build:site": "tsc -p site/tsconfig.json && tsc -p site/tsconfig.web.json",
+    "test:site": "node site/test/site.mjs && node site/test/deploy.mjs && node site/test/browser.mjs",
+    "release": "node scripts/release.mjs",
+    "broker": "node dist/cli.js broker --config broker.json",
+    "worker": "node dist/cli.js worker --config worker.json",
+    "test": "node test/unit.mjs && node test/reminders.mjs && node test/side.mjs && node test/release.mjs && node test/e2e.mjs && node test/tunnel.mjs && node test/fuzz.mjs && node test/handoff.mjs && node test/restart.mjs && node test/move.mjs && node test/server.mjs && node test/net.mjs && node test/web.mjs && node test/oss.mjs",
+    "coverage": "node test/coverage-run.mjs",
+    "demo": "node test/demo.mjs"
+  },
+  "devDependencies": {
+    "@pierre/diffs": "1.5.2",
+    "@types/node": "^22.13.0",
+    "axe-core": "4.10.2",
+    "docx-preview": "0.4.1",
+    "dompurify": "3.4.17",
+    "esbuild": "0.28.2",
+    "jszip": "3.10.2",
+    "markdown-it": "15.0.3",
+    "pdfjs-dist": "6.4.299",
+    "pptx-preview": "1.0.7",
+    "shiki": "4.5.0",
+    "temml": "0.14.0",
+    "typescript": "^5.6.0"
+  }
+}
+
+## 4. 二进制资产与动态库依赖 (file & otool -L)
+### binaries/协作台_main_bin
+binaries/协作台_main_bin: Mach-O 64-bit executable arm64
+binaries/协作台_main_bin:
+	@rpath/Electron Framework.framework/Electron Framework (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+### binaries/worker/node/bin/node
+binaries/worker/node/bin/node: Mach-O 64-bit executable arm64
+binaries/worker/node/bin/node:
+	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 3038.1.255)
+	/System/Library/Frameworks/Security.framework/Versions/A/Security (compatibility version 1.0.0, current version 61439.1.1)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 1800.101.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+
+## 5. 代码格式化状态
+- 全部 259 个自研 .js/.mjs 文件均为未压缩、未混淆源码（Electron 侧为原生 CJS，worker 侧为 tsc 编译产物 ESM），因此 formatted/ 目录无需反混淆重写，保留原文件直接审计（同时将入口核心文件拷贝一份校验格式）。
+
+## 6. Electron 壳子核心文件清单 (unpacked/, 不含 node_modules)
+unpacked/assets/badge-ask-1.png
+unpacked/assets/badge-ask-2.png
+unpacked/assets/badge-ask-3.png
+unpacked/assets/badge-ask-4.png
+unpacked/assets/badge-ask-5.png
+unpacked/assets/badge-ask-6.png
+unpacked/assets/badge-ask-7.png
+unpacked/assets/badge-ask-8.png
+unpacked/assets/badge-ask-9.png
+unpacked/assets/badge-ask-9plus.png
+unpacked/assets/badge-unread-1.png
+unpacked/assets/badge-unread-2.png
+unpacked/assets/badge-unread-3.png
+unpacked/assets/badge-unread-4.png
+unpacked/assets/badge-unread-5.png
+unpacked/assets/badge-unread-6.png
+unpacked/assets/badge-unread-7.png
+unpacked/assets/badge-unread-8.png
+unpacked/assets/badge-unread-9.png
+unpacked/assets/badge-unread-9plus.png
+unpacked/assets/icon.ico
+unpacked/assets/icon.png
+unpacked/assets/trayTemplate.png
+unpacked/assets/trayTemplate@2x.png
+unpacked/assets/update-window-400.ttf
+unpacked/assets/update-window-600.ttf
+unpacked/config.json
+unpacked/lib/datadir.js
+unpacked/lib/esc-watch.cs
+unpacked/lib/esc-watch.js
+unpacked/lib/find.js
+unpacked/lib/float.js
+unpacked/lib/glow.js
+unpacked/lib/kept-login.js
+unpacked/lib/links.js
+unpacked/lib/local-files.js
+unpacked/lib/log.js
+unpacked/lib/mac-menu.js
+unpacked/lib/mac-texts.js
+unpacked/lib/net-watch.js
+unpacked/lib/neterror.js
+unpacked/lib/notify.js
+unpacked/lib/quiet.js
+unpacked/lib/reopen.js
+unpacked/lib/route.js
+unpacked/lib/settings.js
+unpacked/lib/ssh.js
+unpacked/lib/updater.js
+unpacked/lib/updatesig.js
+unpacked/lib/window-state.js
+unpacked/lib/worker/config.js
+unpacked/lib/worker/connect.js
+unpacked/lib/worker/detect.js
+unpacked/lib/worker/disconnect.js
+unpacked/lib/worker/folders.js
+unpacked/lib/worker/layout.js
+unpacked/lib/worker/mac.js
+unpacked/lib/worker/manager.js
+unpacked/lib/worker/pairing.js
+unpacked/lib/worker/proc.js
+unpacked/lib/worker/status.js
+unpacked/lib/worker/texts.js
+unpacked/lib/worker/views.js
+unpacked/main.js
+unpacked/package.json
+unpacked/pages/connect.css
+unpacked/pages/connect.html
+unpacked/pages/connect.js
+unpacked/pages/find.css
+unpacked/pages/find.html
+unpacked/pages/find.js
+unpacked/pages/float-fonts.css
+unpacked/pages/float-hit.css
+unpacked/pages/float-hit.html
+unpacked/pages/float-hit.js
+unpacked/pages/float.css
+unpacked/pages/float.html
+unpacked/pages/float.js
+unpacked/pages/fonts/LICENSE-MiSans.txt
+unpacked/pages/fonts/misans-0.woff2
+unpacked/pages/fonts/misans-1.woff2
+unpacked/pages/fonts/misans-10.woff2
+unpacked/pages/fonts/misans-11.woff2
+unpacked/pages/fonts/misans-12.woff2
+unpacked/pages/fonts/misans-13.woff2
+unpacked/pages/fonts/misans-14.woff2
+unpacked/pages/fonts/misans-15.woff2
+unpacked/pages/fonts/misans-16.woff2
+unpacked/pages/fonts/misans-17.woff2
+unpacked/pages/fonts/misans-18.woff2
+unpacked/pages/fonts/misans-19.woff2
+unpacked/pages/fonts/misans-2.woff2
+unpacked/pages/fonts/misans-20.woff2
+unpacked/pages/fonts/misans-21.woff2
+unpacked/pages/fonts/misans-22.woff2
+unpacked/pages/fonts/misans-23.woff2
+unpacked/pages/fonts/misans-24.woff2
+unpacked/pages/fonts/misans-25.woff2
+unpacked/pages/fonts/misans-26.woff2
+unpacked/pages/fonts/misans-27.woff2
+unpacked/pages/fonts/misans-28.woff2
+unpacked/pages/fonts/misans-29.woff2
+unpacked/pages/fonts/misans-3.woff2
+unpacked/pages/fonts/misans-30.woff2
+unpacked/pages/fonts/misans-31.woff2
+unpacked/pages/fonts/misans-32.woff2
+unpacked/pages/fonts/misans-33.woff2
+unpacked/pages/fonts/misans-34.woff2
+unpacked/pages/fonts/misans-35.woff2
+unpacked/pages/fonts/misans-36.woff2
+unpacked/pages/fonts/misans-37.woff2
+unpacked/pages/fonts/misans-38.woff2
+unpacked/pages/fonts/misans-39.woff2
+unpacked/pages/fonts/misans-4.woff2
+unpacked/pages/fonts/misans-40.woff2
+unpacked/pages/fonts/misans-41.woff2
+unpacked/pages/fonts/misans-42.woff2
+unpacked/pages/fonts/misans-43.woff2
+unpacked/pages/fonts/misans-44.woff2
+unpacked/pages/fonts/misans-45.woff2
+unpacked/pages/fonts/misans-46.woff2
+unpacked/pages/fonts/misans-47.woff2
+unpacked/pages/fonts/misans-48.woff2
+unpacked/pages/fonts/misans-49.woff2
+unpacked/pages/fonts/misans-5.woff2
+unpacked/pages/fonts/misans-50.woff2
+unpacked/pages/fonts/misans-51.woff2
+unpacked/pages/fonts/misans-52.woff2
+unpacked/pages/fonts/misans-53.woff2
+unpacked/pages/fonts/misans-54.woff2
+unpacked/pages/fonts/misans-55.woff2
+unpacked/pages/fonts/misans-6.woff2
+unpacked/pages/fonts/misans-7.woff2
+unpacked/pages/fonts/misans-8.woff2
+unpacked/pages/fonts/misans-9.woff2
+unpacked/pages/glow.css
+unpacked/pages/glow.html
+unpacked/pages/offline.html
+unpacked/pages/offline.js
+unpacked/pages/page.css
+unpacked/preload-connect.js
+unpacked/preload-find.js
+unpacked/preload-float-hit.js
+unpacked/preload-float.js
+unpacked/preload.js
+
+## 7. 侧车 Worker/Broker 完整模块清单 (binaries/worker/app/dist/)
+   55984  binaries/worker/app/dist/accounts.js
+    5422  binaries/worker/app/dist/activity.js
+   32112  binaries/worker/app/dist/announcements.js
+    7454  binaries/worker/app/dist/answer-refs.js
+    8083  binaries/worker/app/dist/api-account.js
+   44864  binaries/worker/app/dist/api-admin.js
+     690  binaries/worker/app/dist/api-announce.js
+    9129  binaries/worker/app/dist/api-claude.js
+   10436  binaries/worker/app/dist/api-conversations.js
+   10408  binaries/worker/app/dist/api-files.js
+    5591  binaries/worker/app/dist/api-holds.js
+     542  binaries/worker/app/dist/api-incidents.js
+    5165  binaries/worker/app/dist/api-live.js
+    7146  binaries/worker/app/dist/api-mcp.js
+    1964  binaries/worker/app/dist/api-memory.js
+    3317  binaries/worker/app/dist/api-schedules.js
+   10075  binaries/worker/app/dist/api-settings.js
+    1893  binaries/worker/app/dist/api-side.js
+    4631  binaries/worker/app/dist/api-spaces.js
+   19161  binaries/worker/app/dist/api-tasks.js
+    5903  binaries/worker/app/dist/api-tools.js
+    1679  binaries/worker/app/dist/api-usage.js
+    1340  binaries/worker/app/dist/api-voice.js
+   24977  binaries/worker/app/dist/api-worker.js
+    1967  binaries/worker/app/dist/api.js
+   22307  binaries/worker/app/dist/approvals.js
+    1843  binaries/worker/app/dist/ask-turns.js
+   21654  binaries/worker/app/dist/backup.js
+   51698  binaries/worker/app/dist/blobs.js
+    9821  binaries/worker/app/dist/board.js
+   17407  binaries/worker/app/dist/broker-client.js
+   10710  binaries/worker/app/dist/broker-ctx.js
+   27850  binaries/worker/app/dist/broker.js
+    2623  binaries/worker/app/dist/cdp.js
+    4738  binaries/worker/app/dist/checks.js
+   47866  binaries/worker/app/dist/claude-accounts.js
+   63528  binaries/worker/app/dist/claude-login.js
+   36755  binaries/worker/app/dist/claude-logins.js
+    6442  binaries/worker/app/dist/claude-models.js
+   30068  binaries/worker/app/dist/claude-session.js
+    4662  binaries/worker/app/dist/claude-settings.js
+   10362  binaries/worker/app/dist/claude-shared.js
+   11738  binaries/worker/app/dist/claude-status.js
+   65252  binaries/worker/app/dist/claude-stream.js
+   46617  binaries/worker/app/dist/cli.js
+   89606  binaries/worker/app/dist/cn-ip-data.js
+    4460  binaries/worker/app/dist/cn-ip.js
+   12531  binaries/worker/app/dist/codex.js
+   15763  binaries/worker/app/dist/codexsetup.js
+   86025  binaries/worker/app/dist/computers.js
+   23646  binaries/worker/app/dist/conversations.js
+   33237  binaries/worker/app/dist/deliver.js
+    7193  binaries/worker/app/dist/desktop-update.js
+    4855  binaries/worker/app/dist/drain.js
+    1918  binaries/worker/app/dist/edit-patches.js
+    2830  binaries/worker/app/dist/errors-zh.js
+   20010  binaries/worker/app/dist/file-kinds.js
+   37518  binaries/worker/app/dist/files.js
+  156678  binaries/worker/app/dist/folders.js
+    9216  binaries/worker/app/dist/git-route.js
+   17554  binaries/worker/app/dist/git.js
+   10447  binaries/worker/app/dist/github.js
+    9357  binaries/worker/app/dist/goals.js
+   16970  binaries/worker/app/dist/handoff.js
+    8858  binaries/worker/app/dist/handover.js
+    6137  binaries/worker/app/dist/hardware.js
+    5042  binaries/worker/app/dist/health.js
+   17639  binaries/worker/app/dist/hold-kinds.js
+   38810  binaries/worker/app/dist/holds.js
+   11951  binaries/worker/app/dist/http.js
+   10341  binaries/worker/app/dist/image-follow.js
+   11806  binaries/worker/app/dist/image-store.js
+    9532  binaries/worker/app/dist/incidents.js
+    2559  binaries/worker/app/dist/junk-reply.js
+   21076  binaries/worker/app/dist/knobs.js
+   20270  binaries/worker/app/dist/lanes.js
+   19271  binaries/worker/app/dist/liaison.js
+    6228  binaries/worker/app/dist/linediff.js
+   21507  binaries/worker/app/dist/linux-groups.js
+   16488  binaries/worker/app/dist/linux-image.js
+   16058  binaries/worker/app/dist/listed.js
+    8098  binaries/worker/app/dist/locate.js
+   12461  binaries/worker/app/dist/login-video.js
+  120493  binaries/worker/app/dist/mac-host.js
+    7392  binaries/worker/app/dist/mac-image.js
+    4580  binaries/worker/app/dist/mac-linuxes.js
+    8437  binaries/worker/app/dist/mac-ops.js
+   20035  binaries/worker/app/dist/mailbox.js
+  101725  binaries/worker/app/dist/mcp.js
+    8701  binaries/worker/app/dist/memory-format.js
+   44873  binaries/worker/app/dist/memory.js
+    7845  binaries/worker/app/dist/metrics.js
+   17830  binaries/worker/app/dist/net-probe.js
+   16986  binaries/worker/app/dist/open-conversations.js
+   18998  binaries/worker/app/dist/oss-cost.js
+    5610  binaries/worker/app/dist/pack.js
+   12823  binaries/worker/app/dist/plain.js
+    3364  binaries/worker/app/dist/platform-keep.js
+   18238  binaries/worker/app/dist/platform-macs.js
+    4087  binaries/worker/app/dist/prices.js
+   21886  binaries/worker/app/dist/project-base.js
+   10091  binaries/worker/app/dist/project-bg.js
+   11453  binaries/worker/app/dist/project-copy-carry.js
+   40191  binaries/worker/app/dist/project-copy.js
+   12599  binaries/worker/app/dist/project-find.js
+   18392  binaries/worker/app/dist/project-hooks.js
+   26297  binaries/worker/app/dist/project-mcp.js
+    8116  binaries/worker/app/dist/project-notebook.js
+   50431  binaries/worker/app/dist/project-ops.js
+   14836  binaries/worker/app/dist/project-receive.js
+   28094  binaries/worker/app/dist/project-refs.js
+    7985  binaries/worker/app/dist/project-repo.js
+    9851  binaries/worker/app/dist/project-run.js
+   20656  binaries/worker/app/dist/project-serve.js
+   16739  binaries/worker/app/dist/project-setup.js
+   16962  binaries/worker/app/dist/project-web.js
+   17671  binaries/worker/app/dist/project-workdir.js
+   68709  binaries/worker/app/dist/project.js
+   35163  binaries/worker/app/dist/prompts.js
+   16076  binaries/worker/app/dist/purge.js
+    4123  binaries/worker/app/dist/reader.js
+    5090  binaries/worker/app/dist/redact.js
+    4711  binaries/worker/app/dist/relay-calls.js
+    6292  binaries/worker/app/dist/repo-move.js
+    6999  binaries/worker/app/dist/repos.js
+   12452  binaries/worker/app/dist/requests.js
+   11426  binaries/worker/app/dist/resumes.js
+   14518  binaries/worker/app/dist/rows.js
+   26421  binaries/worker/app/dist/run-relay.js
+    7848  binaries/worker/app/dist/runner-base.js
+   50372  binaries/worker/app/dist/runners.js
+   16021  binaries/worker/app/dist/schedule-rules.js
+   13473  binaries/worker/app/dist/schedule-time.js
+   41763  binaries/worker/app/dist/schedules.js
+   54858  binaries/worker/app/dist/schema.js
+   86133  binaries/worker/app/dist/screen.js
+    1599  binaries/worker/app/dist/seal.js
+   13429  binaries/worker/app/dist/self-update.js
+   28096  binaries/worker/app/dist/send.js
+  186026  binaries/worker/app/dist/service.js
+    6755  binaries/worker/app/dist/session-copy.js
+   31467  binaries/worker/app/dist/side-chats.js
+   12763  binaries/worker/app/dist/site-link.js
+   10011  binaries/worker/app/dist/slow-connect.js
+    5384  binaries/worker/app/dist/space-peers.js
+   95962  binaries/worker/app/dist/spaces.js
+     984  binaries/worker/app/dist/staff.js
+   11338  binaries/worker/app/dist/steers.js
+   39576  binaries/worker/app/dist/storage.js
+   35867  binaries/worker/app/dist/store-accounts.js
+    6646  binaries/worker/app/dist/store-announce.js
+    3992  binaries/worker/app/dist/store-board.js
+    6035  binaries/worker/app/dist/store-core.js
+   10665  binaries/worker/app/dist/store-holds.js
+    2372  binaries/worker/app/dist/store-lanes.js
+    6519  binaries/worker/app/dist/store-mailbox.js
+    5891  binaries/worker/app/dist/store-memory.js
+    6420  binaries/worker/app/dist/store-schedules.js
+   18884  binaries/worker/app/dist/store-spaces.js
+   89098  binaries/worker/app/dist/store-tasks.js
+   27777  binaries/worker/app/dist/store-threads.js
+    5600  binaries/worker/app/dist/store-usage.js
+    6243  binaries/worker/app/dist/store-wakes.js
+    5834  binaries/worker/app/dist/store-workspaces.js
+   42764  binaries/worker/app/dist/store.js
+    3404  binaries/worker/app/dist/their-files.js
+   23068  binaries/worker/app/dist/thread-files.js
+   15426  binaries/worker/app/dist/thumbs.js
+    3080  binaries/worker/app/dist/tidy.js
+   26712  binaries/worker/app/dist/tools-format.js
+   15646  binaries/worker/app/dist/tools-local.js
+   15309  binaries/worker/app/dist/tools-skill.js
+   13513  binaries/worker/app/dist/tools-store.js
+    6987  binaries/worker/app/dist/tunnel.js
+    4915  binaries/worker/app/dist/ui-feed.js
+    3830  binaries/worker/app/dist/update-trouble.js
+    7101  binaries/worker/app/dist/updatesig.js
+   14890  binaries/worker/app/dist/uploads.js
+    7999  binaries/worker/app/dist/usage-slices.js
+   21605  binaries/worker/app/dist/usage-view.js
+   24778  binaries/worker/app/dist/util.js
+    5303  binaries/worker/app/dist/video-records.js
+   33133  binaries/worker/app/dist/views.js
+   25116  binaries/worker/app/dist/voice.js
+   38573  binaries/worker/app/dist/wakes.js
+   37236  binaries/worker/app/dist/web.js
+   12693  binaries/worker/app/dist/week-mails.js
+    2974  binaries/worker/app/dist/whats-new.js
+   11476  binaries/worker/app/dist/win-rooms.js
+    6113  binaries/worker/app/dist/worker-config.js
+   20987  binaries/worker/app/dist/worker-cutoff.js
+    4421  binaries/worker/app/dist/worker-groups.js
+    3038  binaries/worker/app/dist/worker-live.js
+    4023  binaries/worker/app/dist/worker-move.js
+   14863  binaries/worker/app/dist/worker-side.js
+    7326  binaries/worker/app/dist/worker-steer.js
+   10767  binaries/worker/app/dist/worker-story.js
+  139527  binaries/worker/app/dist/worker-task.js
+  125421  binaries/worker/app/dist/worker.js
+    1451  binaries/worker/app/dist/workspace-paths.js
+   45284  binaries/worker/app/dist/workspace.js
+
+## 8. 侧车配套脚本与原生辅助源码清单 (binaries/worker/app/scripts/)
+binaries/worker/app/scripts/build-ui.mjs
+binaries/worker/app/scripts/check-clis.mjs
+binaries/worker/app/scripts/install/agent-bridge-mac.sh
+binaries/worker/app/scripts/install/agent-bridge.ps1
+binaries/worker/app/scripts/install/agent-bridge.sh
+binaries/worker/app/scripts/install/codex-mcp.mjs
+binaries/worker/app/scripts/install/codex-skill/claude/SKILL.md
+binaries/worker/app/scripts/install/codex-skill/claude/agents/openai.yaml
+binaries/worker/app/scripts/install/codex-skill/claude/assets/icon-small.png
+binaries/worker/app/scripts/install/codex-skill/claude/assets/icon.svg
+binaries/worker/app/scripts/linux/addresses.sh
+binaries/worker/app/scripts/linux/allow-github-deploy.sh
+binaries/worker/app/scripts/linux/deploy-receiver.sh
+binaries/worker/app/scripts/linux/install-server.sh
+binaries/worker/app/scripts/linux/post-deploy-check.mjs
+binaries/worker/app/scripts/linux/restart-probe.mjs
+binaries/worker/app/scripts/linux/restore.sh
+binaries/worker/app/scripts/linux/rollback.sh
+binaries/worker/app/scripts/linux/watchdog.sh
+binaries/worker/app/scripts/mac/image-ci.mjs
+binaries/worker/app/scripts/mac/linux-image/Dockerfile
+binaries/worker/app/scripts/mac/linux-image/ab-init
+binaries/worker/app/scripts/mac/linux-image/managed-settings.json
+binaries/worker/app/scripts/mac/mac-linux-test.sh
+binaries/worker/app/scripts/mac/mac-linux-test4.sh
+binaries/worker/app/scripts/mac/mac-linux-test5.sh
+binaries/worker/app/scripts/mac/mac-probe.sh
+binaries/worker/app/scripts/release.mjs
+binaries/worker/app/scripts/sign-desktop-update.mjs
+binaries/worker/app/scripts/sign-release.mjs
+binaries/worker/app/scripts/signing-key.mjs
+binaries/worker/app/scripts/ui-serif.mjs
+binaries/worker/app/scripts/update-cn-ip.mjs
+binaries/worker/app/scripts/windows/ab-runas.cs
+binaries/worker/app/scripts/windows/ab-screen.cs
+binaries/worker/app/scripts/windows/app-password.ps1
+binaries/worker/app/scripts/windows/enable-rooms.ps1
+binaries/worker/app/scripts/windows/export-broker.ps1
+binaries/worker/app/scripts/windows/install-services.ps1
+binaries/worker/app/scripts/windows/manage-services.ps1
+binaries/worker/app/scripts/windows/uninstall-agent.ps1
+binaries/worker/app/scripts/windows/upgrade.ps1
+binaries/worker/app/scripts/windows/use-remote-broker.ps1
